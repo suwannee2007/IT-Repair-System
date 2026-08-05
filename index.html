@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Ticketing System - Modern Tech</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Kanit', sans-serif; background-color: #0f172a; color: #f8fafc; transition: background-color 0.3s, color 0.3s; }
+        .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .neon-glow { box-shadow: 0 0 15px rgba(6, 182, 212, 0.4); }
+        .stat-card-active { ring: 2px solid #06b6d4; background-color: rgba(30, 41, 59, 0.9); transform: translateY(-2px); }
+
+        /* Light Mode CSS Overrides */
+        body.light-mode { background-color: #f1f5f9 !important; color: #0f172a !important; }
+        body.light-mode .glass-card { background: rgba(255, 255, 255, 0.85) !important; border: 1px solid #cbd5e1 !important; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); }
+        body.light-mode .text-slate-300, body.light-mode .text-slate-400, body.light-mode .text-slate-500 { color: #475569 !important; }
+        body.light-mode .text-white { color: #0f172a !important; }
+        body.light-mode input, body.light-mode select, body.light-mode textarea { background-color: #ffffff !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+        body.light-mode .bg-slate-800, body.light-mode .bg-slate-900 { background-color: #f8fafc !important; color: #0f172a !important; }
+        body.light-mode table thead { background-color: #e2e8f0 !important; }
+        body.light-mode tr { border-color: #e2e8f0 !important; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- Header Navigation -->
+    <nav class="glass-card sticky top-0 z-40 px-6 py-4 flex justify-between items-center border-b border-slate-700">
+        <div class="flex items-center space-x-3">
+            <div class="p-2 bg-cyan-500/20 rounded-lg text-cyan-400 text-xl">
+                <i class="fa-solid fa-headset"></i>
+            </div>
+            <span class="text-xl font-bold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">
+                TECH-HELP<span class="text-white">DESK</span>
+            </span>
+        </div>
+        <div class="flex items-center space-x-3">
+            <!-- Dark / Light Theme Toggle -->
+            <button onclick="toggleTheme()" class="p-2 rounded-lg bg-slate-800 border border-slate-700 text-yellow-400 hover:text-yellow-300 transition text-sm flex items-center gap-1.5 px-3">
+                <i id="themeIcon" class="fa-solid fa-moon"></i> <span id="themeText" class="text-xs font-medium">Dark Mode</span>
+            </button>
+
+            <div id="userInfo" class="hidden items-center space-x-3">
+                <span id="userBadge" class="text-sm px-3 py-1 rounded-full bg-slate-800 text-cyan-400 border border-cyan-500/30"></span>
+                <button onclick="logout()" class="text-sm text-slate-400 hover:text-red-400 transition flex items-center gap-1">
+                    <i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="container mx-auto px-4 py-8 flex-grow">
+        
+        <!-- SECTION 1: AUTHENTICATION -->
+        <div id="authSection" class="max-w-md mx-auto glass-card p-8 rounded-2xl shadow-2xl border border-slate-700/50 my-10">
+            <div class="flex border-b border-slate-700 mb-6">
+                <button id="tabLoginBtn" onclick="switchTab('login')" class="w-1/2 py-2 text-center text-cyan-400 font-semibold border-b-2 border-cyan-400">เข้าสู่ระบบ</button>
+                <button id="tabRegisterBtn" onclick="switchTab('register')" class="w-1/2 py-2 text-center text-slate-400 font-semibold border-b-2 border-transparent hover:text-white">ลงทะเบียน</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm text-slate-400 mb-1">Username (ผู้ใช้งาน / Admin)</label>
+                    <input type="text" id="loginUser" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-1">Password</label>
+                    <input type="password" id="loginPass" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <button type="submit" class="w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg font-bold hover:opacity-90 transition neon-glow text-white">เข้าสู่ระบบ</button>
+                <div class="text-xs text-slate-500 text-center mt-2">
+                    * Admin: user: <b>baifern</b> | pass: <b>fernna2007</b>
+                </div>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-sm text-slate-400 mb-1">ชื่อผู้ใช้งาน (Username)</label>
+                    <input type="text" id="regUser" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-1">รหัสผ่าน (Password)</label>
+                    <input type="password" id="regPass" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <button type="submit" class="w-full py-3 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-bold transition">สร้างบัญชีผู้ใช้</button>
+            </form>
+        </div>
+
+        <!-- SECTION 2: USER DASHBOARD -->
+        <div id="userSection" class="hidden space-y-8">
+            <div class="grid md:grid-cols-12 gap-6">
+                <!-- Left: Create Ticket Form -->
+                <div class="md:col-span-5 glass-card p-6 rounded-2xl h-fit border border-slate-700">
+                    <h2 class="text-lg font-bold text-cyan-400 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-plus"></i> แจ้งซ่อม / เปิด Ticket ใหม่
+                    </h2>
+                    <form onsubmit="createTicket(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-1">หัวข้อปัญหา <span class="text-red-400">*</span></label>
+                            <input type="text" id="ticketTitle" placeholder="เช่น เน็ตใช้ไม่ได้, คอมค้าง" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-cyan-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-1">แผนกที่สังกัด <span class="text-red-400">*</span></label>
+                            <select id="ticketDept" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-cyan-500">
+                                <option value="" disabled selected>-- เลือกแผนกของคุณ --</option>
+                                <option value="IT">💻 ฝ่าย IT</option>
+                                <option value="Admin">🏢 ฝ่ายบริหาร/ธุรการ</option>
+                                <option value="HR">👥 ฝ่ายบุคคล (HR)</option>
+                                <option value="Accounting">💰 ฝ่ายการเงินและบัญชี</option>
+                                <option value="ทั่วไป">📌 ทั่วไป/ห้อง 2416</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-1">ระดับความสำคัญ (Priority)</label>
+                            <select id="ticketPriority" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-cyan-500">
+                                <option value="ด่วนน้อย">🟡 ด่วนน้อย</option>
+                                <option value="ด่วนมาก">🔴 ด่วนมาก</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-1">รายละเอียดปัญหา</label>
+                            <textarea id="ticketDesc" rows="3" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-cyan-500"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-1">แนบรูปภาพประกอบ (ถ้ามี)</label>
+                            <input type="file" id="ticketImage" accept="image/*" onchange="previewImage(event)" class="w-full text-xs text-slate-400 bg-slate-900 border border-slate-700 rounded-lg p-2 border-dashed cursor-pointer">
+                            <div id="imagePreviewBox" class="hidden mt-2 relative">
+                                <img id="previewImg" src="" class="w-20 h-20 object-cover rounded-lg border border-slate-700">
+                                <button type="button" onclick="removeImage()" class="absolute -top-2 left-16 bg-red-500 text-white rounded-full w-5 h-5 text-xs">✕</button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 bg-cyan-500 hover:bg-cyan-400 text-slate-900 font-bold rounded-lg transition">ส่งใบแจ้งซ่อม (Create Ticket)</button>
+                    </form>
+                </div>
+
+                <!-- Right: Ticket List -->
+                <div class="md:col-span-7 glass-card p-6 rounded-2xl border border-slate-700">
+                    <h2 class="text-lg font-bold text-cyan-400 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-list-check"></i> สถานะรายการแจ้งซ่อมของคุณ
+                    </h2>
+                    <div id="userTicketList" class="space-y-4"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: ADMIN DASHBOARD -->
+        <div id="adminSection" class="hidden space-y-6">
+            <!-- Header & Filter Stat Cards -->
+            <div class="glass-card p-6 rounded-2xl border border-slate-700 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h1 class="text-2xl font-bold text-cyan-400">ระบบจัดการผู้ดูแล (Admin Control Panel)</h1>
+                    <p class="text-slate-400 text-sm">ยินดีต้อนรับ คุณ baifern [IT Administrator]</p>
+                </div>
+                
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full md:w-auto">
+                    <div id="btnFilterAll" onclick="setFilter('ทั้งหมด')" class="cursor-pointer bg-slate-800/80 hover:bg-slate-700/80 p-3 rounded-xl border border-slate-700 text-center min-w-[110px] transition duration-200 stat-card-active">
+                        <span class="block text-xs text-slate-400 mb-1 font-medium">เคสทั้งหมด</span>
+                        <span id="statTotal" class="text-2xl font-bold text-cyan-400">0</span>
+                    </div>
+
+                    <div id="btnFilterReceived" onclick="setFilter('รับเรื่องแล้ว')" class="cursor-pointer bg-slate-800/80 hover:bg-slate-700/80 p-3 rounded-xl border border-blue-500/30 text-center min-w-[110px] transition duration-200">
+                        <span class="block text-xs text-blue-400 mb-1 font-medium">รับเรื่องแล้ว</span>
+                        <span id="statReceived" class="text-2xl font-bold text-blue-400">0</span>
+                    </div>
+
+                    <div id="btnFilterPending" onclick="setFilter('กำลังดำเนินการ')" class="cursor-pointer bg-slate-800/80 hover:bg-slate-700/80 p-3 rounded-xl border border-yellow-500/30 text-center min-w-[110px] transition duration-200">
+                        <span class="block text-xs text-yellow-400 mb-1 font-medium">กำลังดำเนินการ</span>
+                        <span id="statPending" class="text-2xl font-bold text-yellow-400">0</span>
+                    </div>
+
+                    <div id="btnFilterCompleted" onclick="setFilter('เสร็จสิ้น')" class="cursor-pointer bg-slate-800/80 hover:bg-slate-700/80 p-3 rounded-xl border border-emerald-500/30 text-center min-w-[110px] transition duration-200">
+                        <span class="block text-xs text-emerald-400 mb-1 font-medium">เสร็จสิ้น</span>
+                        <span id="statCompleted" class="text-2xl font-bold text-emerald-400">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Table with Search & Export -->
+            <div class="glass-card rounded-2xl border border-slate-700 overflow-hidden">
+                <div class="p-4 border-b border-slate-700/60 bg-slate-800/40 flex flex-col sm:flex-row justify-between items-center gap-3">
+                    <!-- SEARCH BAR -->
+                    <div class="relative w-full sm:w-80">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
+                        <input type="text" id="adminSearchInput" oninput="handleSearch(this.value)" placeholder="ค้นหา Ticket ID, ชื่อผู้แจ้ง, แผนก, หัวข้อ..." class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                    </div>
+
+                    <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+                        <span id="tableFilterLabel" class="text-xs font-semibold text-cyan-400 flex items-center gap-1">
+                            <i class="fa-solid fa-filter"></i> ทั้งหมด
+                        </span>
+
+                        <!-- EXPORT CSV BUTTON -->
+                        <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3.5 py-2 rounded-lg flex items-center gap-1.5 font-bold transition shadow-lg">
+                            <i class="fa-solid fa-file-csv text-sm"></i> Export CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="bg-slate-800/80 text-cyan-400 text-xs uppercase border-b border-slate-700">
+                            <tr>
+                                <th class="p-4">Ticket ID</th>
+                                <th class="p-4">ผู้แจ้ง / แผนก</th>
+                                <th class="p-4">หัวข้อปัญหา</th>
+                                <th class="p-4">ความสำคัญ</th>
+                                <th class="p-4">รูปแนบ</th>
+                                <th class="p-4 text-center">แชตโต้ตอบ</th>
+                                <th class="p-4">ความพึงพอใจ</th>
+                                <th class="p-4">สถานะ</th>
+                                <th class="p-4 text-center">จัดการสถานะ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminTicketTable" class="divide-y divide-slate-700/50"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MODAL: ดูรูปภาพขยาย -->
+    <div id="imageModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" onclick="closeModal()">
+        <div class="relative max-w-2xl bg-slate-800 p-2 rounded-xl border border-slate-700">
+            <img id="modalImg" src="" class="max-h-[80vh] rounded-lg">
+        </div>
+    </div>
+
+    <!-- MODAL: ระบบโต้ตอบ/แชตในเคส + ปุ่มพิมพ์ใบแจ้งซ่อม -->
+    <div id="commentModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card bg-slate-900 border border-slate-700 w-full max-w-lg rounded-2xl p-5 flex flex-col max-h-[85vh]">
+            <!-- Header -->
+            <div class="flex justify-between items-start border-b border-slate-700 pb-3 mb-3">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="modalTicketId" class="font-mono text-cyan-400 font-bold text-base"></span>
+                        <span id="modalTicketStatus" class="text-xs px-2.5 py-0.5 rounded-full font-medium"></span>
+                    </div>
+                    <h3 id="modalTicketTitle" class="text-sm font-semibold text-slate-200 mt-1"></h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <!-- PRINT BUTTON -->
+                    <button onclick="printTicket(activeTicketId)" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 px-2.5 py-1 rounded flex items-center gap-1 transition" title="พิมพ์ใบแจ้งซ่อม / PDF">
+                        <i class="fa-solid fa-print"></i> พิมพ์
+                    </button>
+                    <button onclick="closeCommentModal()" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
+                </div>
+            </div>
+
+            <!-- Comments Chat Stream -->
+            <div id="commentStream" class="flex-grow overflow-y-auto space-y-3 pr-2 my-2 text-sm min-h-[220px] max-h-[360px]"></div>
+
+            <!-- Comment Input -->
+            <form onsubmit="sendComment(event)" class="flex gap-2 pt-3 border-t border-slate-700">
+                <input type="text" id="commentInput" placeholder="พิมพ์ข้อความสอบถาม/อัปเดตงาน..." required class="flex-grow bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white text-xs focus:outline-none focus:border-cyan-500">
+                <button type="submit" class="bg-cyan-500 hover:bg-cyan-400 text-slate-900 font-bold px-4 py-2 rounded-lg text-xs transition flex items-center gap-1">
+                    <i class="fa-solid fa-paper-plane"></i> ส่ง
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ระบบประเมินความพึงพอใจ (Star Rating System) -->
+    <div id="ratingModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card bg-slate-900 border border-slate-700 w-full max-w-md rounded-2xl p-6 text-center space-y-4">
+            <h3 class="text-lg font-bold text-cyan-400">ประเมินความพึงพอใจการบริการ</h3>
+            <p class="text-xs text-slate-400">ให้คะแนนการแก้ปัญหาสำหรับ Ticket: <span id="ratingTicketId" class="font-mono text-white"></span></p>
+            
+            <!-- Stars -->
+            <div id="starContainer" class="flex justify-center gap-2 text-2xl text-yellow-400 py-2">
+                <i class="fa-star fa-regular cursor-pointer hover:scale-125 transition" onclick="selectStar(1)"></i>
+                <i class="fa-star fa-regular cursor-pointer hover:scale-125 transition" onclick="selectStar(2)"></i>
+                <i class="fa-star fa-regular cursor-pointer hover:scale-125 transition" onclick="selectStar(3)"></i>
+                <i class="fa-star fa-regular cursor-pointer hover:scale-125 transition" onclick="selectStar(4)"></i>
+                <i class="fa-star fa-regular cursor-pointer hover:scale-125 transition" onclick="selectStar(5)"></i>
+            </div>
+
+            <textarea id="ratingComment" rows="2" placeholder="ความคิดเห็นเพิ่มเติม (ถ้ามี)..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-xs text-white focus:outline-none focus:border-cyan-500"></textarea>
+
+            <div class="flex gap-2 justify-end">
+                <button onclick="closeRatingModal()" class="px-4 py-2 bg-slate-800 text-slate-400 hover:text-white rounded-lg text-xs">ยกเลิก</button>
+                <button onclick="submitRating()" class="px-5 py-2 bg-yellow-500 hover:bg-yellow-400 text-slate-900 font-bold rounded-lg text-xs">บันทึกคะแนน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 text-xs text-slate-500 border-t border-slate-800">
+        IT Ticketing System &copy; Designed for High-Efficiency IT Support
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        const DB_KEY_USERS = 'ticketing_users';
+        const DB_KEY_TICKETS = 'ticketing_tickets';
+
+        let currentBase64Image = null;
+        let currentFilter = 'ทั้งหมด';
+        let searchQuery = '';
+        let activeTicketId = null;
+        let selectedStars = 0;
+
+        let users = JSON.parse(localStorage.getItem(DB_KEY_USERS)) || [
+            { username: 'baifern', password: 'fernna2007', role: 'admin' }
+        ];
+        
+        let tickets = JSON.parse(localStorage.getItem(DB_KEY_TICKETS)) || [
+            { 
+                id: 'TK-1219', user: 'man', dept: 'ทั่วไป/ห้อง 2416', title: 'เน็ตใช้ไม่ได้', priority: 'ด่วนมาก', desc: 'ห้อง 2416 สัญญาณเน็ตหลุดบ่อยมากครับ', status: 'เสร็จสิ้น', date: '2026-08-04', img: null,
+                rating: 5, ratingComment: 'ซ่อมไว บริการดีมากครับ!',
+                comments: [{ sender: 'baifern', role: 'admin', text: 'ช่างเข้าไปตรวจสอบสาย LAN ให้แล้วครับ', time: '14:20' }]
+            },
+            { 
+                id: 'TK-1001', user: 'somchai', dept: 'IT', title: 'อินเทอร์เน็ตล่มทั้งแผนก', priority: 'ด่วนมาก', desc: 'ไม่สามารถส่งอีเมลและใช้งานระบบบริษัทได้', status: 'กำลังดำเนินการ', date: '2026-08-04', img: null,
+                rating: null, ratingComment: '', comments: []
+            },
+            { 
+                id: 'TK-1002', user: 'somchai', dept: 'HR', title: 'ขอเปลี่ยนภาพวอลเปเปอร์หน้าจอ', priority: 'ด่วนน้อย', desc: 'อยากได้ภาพธีมไซไฟ', status: 'รับเรื่องแล้ว', date: '2026-08-04', img: null,
+                rating: null, ratingComment: '', comments: []
+            }
+        ];
+
+        let currentUser = null;
+
+        // Initialize Theme from LocalStorage
+        if (localStorage.getItem('theme') === 'light') {
+            document.body.classList.add('light-mode');
+            updateThemeUI('light');
+        }
+
+        function saveData() {
+            localStorage.setItem(DB_KEY_USERS, JSON.stringify(users));
+            localStorage.setItem(DB_KEY_TICKETS, JSON.stringify(tickets));
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            const isLight = document.body.classList.contains('light-mode');
+            localStorage.setItem('theme', isLight ? 'light' : 'dark');
+            updateThemeUI(isLight ? 'light' : 'dark');
+        }
+
+        function updateThemeUI(mode) {
+            const icon = document.getElementById('themeIcon');
+            const text = document.getElementById('themeText');
+            if (mode === 'light') {
+                icon.className = 'fa-solid fa-sun';
+                text.innerText = 'Light Mode';
+            } else {
+                icon.className = 'fa-solid fa-moon';
+                text.innerText = 'Dark Mode';
+            }
+        }
+
+        function switchTab(tab) {
+            if(tab === 'login') {
+                document.getElementById('loginForm').classList.remove('hidden');
+                document.getElementById('registerForm').classList.add('hidden');
+                document.getElementById('tabLoginBtn').className = "w-1/2 py-2 text-center text-cyan-400 font-semibold border-b-2 border-cyan-400";
+                document.getElementById('tabRegisterBtn').className = "w-1/2 py-2 text-center text-slate-400 font-semibold border-b-2 border-transparent hover:text-white";
+            } else {
+                document.getElementById('loginForm').classList.add('hidden');
+                document.getElementById('registerForm').classList.remove('hidden');
+                document.getElementById('tabRegisterBtn').className = "w-1/2 py-2 text-center text-cyan-400 font-semibold border-b-2 border-cyan-400";
+                document.getElementById('tabLoginBtn').className = "w-1/2 py-2 text-center text-slate-400 font-semibold border-b-2 border-transparent hover:text-white";
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const u = document.getElementById('regUser').value.trim();
+            const p = document.getElementById('regPass').value.trim();
+
+            if (users.find(x => x.username === u)) {
+                alert('ชื่อผู้ใช้งานนี้มีอยู่ในระบบแล้ว!');
+                return;
+            }
+
+            users.push({ username: u, password: p, role: 'user' });
+            saveData();
+            alert('ลงทะเบียนสำเร็จ! กรุณาเข้าสู่ระบบ');
+            switchTab('login');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('loginUser').value.trim();
+            const p = document.getElementById('loginPass').value.trim();
+
+            const foundUser = users.find(x => x.username === u && x.password === p);
+
+            if (foundUser) {
+                currentUser = foundUser;
+                document.getElementById('authSection').classList.add('hidden');
+                document.getElementById('userInfo').classList.remove('hidden');
+                document.getElementById('userBadge').innerText = `👤 ${currentUser.username} (${currentUser.role.toUpperCase()})`;
+
+                if (currentUser.role === 'admin') {
+                    renderAdminDashboard();
+                } else {
+                    renderUserDashboard();
+                }
+            } else {
+                alert('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง!');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('authSection').classList.remove('hidden');
+            document.getElementById('userSection').classList.add('hidden');
+            document.getElementById('adminSection').classList.add('hidden');
+            document.getElementById('userInfo').classList.add('hidden');
+        }
+
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentBase64Image = e.target.result;
+                    document.getElementById('previewImg').src = currentBase64Image;
+                    document.getElementById('imagePreviewBox').classList.remove('hidden');
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeImage() {
+            currentBase64Image = null;
+            document.getElementById('ticketImage').value = '';
+            document.getElementById('imagePreviewBox').classList.add('hidden');
+        }
+
+        function createTicket(e) {
+            e.preventDefault();
+            const title = document.getElementById('ticketTitle').value;
+            const dept = document.getElementById('ticketDept').value;
+            const priority = document.getElementById('ticketPriority').value;
+            const desc = document.getElementById('ticketDesc').value;
+
+            const newTicket = {
+                id: 'TK-' + Math.floor(1000 + Math.random() * 9000),
+                user: currentUser.username,
+                dept: dept || 'ทั่วไป',
+                title: title,
+                priority: priority,
+                desc: desc,
+                status: 'รับเรื่องแล้ว',
+                date: new Date().toISOString().split('T')[0],
+                img: currentBase64Image,
+                rating: null,
+                ratingComment: '',
+                comments: []
+            };
+
+            tickets.unshift(newTicket);
+            saveData();
+            renderUserDashboard();
+            e.target.reset();
+            removeImage();
+            alert('สร้างใบแจ้งซ่อมสำเร็จ!');
+        }
+
+        function renderUserDashboard() {
+            document.getElementById('userSection').classList.remove('hidden');
+            const myTickets = tickets.filter(t => t.user === currentUser.username);
+            const container = document.getElementById('userTicketList');
+            
+            if(myTickets.length === 0) {
+                container.innerHTML = `<p class="text-slate-500 text-center py-8">ยังไม่มีรายการแจ้งซ่อม</p>`;
+                return;
+            }
+
+            container.innerHTML = myTickets.map(t => {
+                let statusBadgeClass = 'bg-blue-900/50 text-blue-400 border-blue-700';
+                if(t.status === 'กำลังดำเนินการ') statusBadgeClass = 'bg-yellow-900/50 text-yellow-400 border-yellow-700';
+                if(t.status === 'เสร็จสิ้น') statusBadgeClass = 'bg-emerald-900/50 text-emerald-400 border-emerald-700';
+
+                return `
+                    <div class="bg-slate-800/60 border border-slate-700 p-4 rounded-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div class="flex-grow">
+                            <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                <span class="text-xs font-mono bg-cyan-950 text-cyan-400 px-2 py-0.5 rounded border border-cyan-800">${t.id}</span>
+                                <span class="text-xs bg-slate-700 text-slate-300 px-2 py-0.5 rounded">🏢 แผนก: ${t.dept || 'ทั่วไป'}</span>
+                                <span class="text-xs px-2 py-0.5 rounded ${t.priority === 'ด่วนมาก' ? 'bg-red-900/50 text-red-400 border border-red-700' : 'bg-yellow-900/50 text-yellow-400 border border-yellow-700'}">${t.priority}</span>
+                            </div>
+                            <h3 class="font-semibold text-white">${t.title}</h3>
+                            <p class="text-xs text-slate-400 mb-2">${t.desc}</p>
+                            
+                            ${t.status === 'เสร็จสิ้น' ? `
+                                <div class="mt-2 pt-2 border-t border-slate-700/60 flex items-center gap-2">
+                                    ${t.rating ? `
+                                        <span class="text-xs text-yellow-400 flex items-center gap-1 font-semibold">
+                                            ${'★'.repeat(t.rating)}${'☆'.repeat(5-t.rating)} (${t.rating}/5)
+                                        </span>
+                                        <span class="text-xs text-slate-400 italic">"${t.ratingComment || 'ไม่มีความเห็น'}"</span>
+                                    ` : `
+                                        <button onclick="openRatingModal('${t.id}')" class="text-xs bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-400 border border-yellow-500/40 px-2.5 py-1 rounded font-medium flex items-center gap-1 transition">
+                                            <i class="fa-solid fa-star"></i> ให้คะแนนความพึงพอใจ
+                                        </button>
+                                    `}
+                                </div>
+                            ` : ''}
+
+                            <div class="flex items-center gap-3 mt-2">
+                                ${t.img ? `<button onclick="openModal('${t.img}')" class="text-xs text-cyan-400 hover:underline flex items-center gap-1"><i class="fa-solid fa-paperclip"></i> ดูรูปภาพ</button>` : ''}
+                                <button onclick="openCommentModal('${t.id}')" class="text-xs text-cyan-300 hover:text-cyan-200 bg-slate-700/80 hover:bg-slate-700 px-2.5 py-1 rounded flex items-center gap-1 transition">
+                                    <i class="fa-solid fa-comments"></i> พูดคุย / ติดตาม (${t.comments ? t.comments.length : 0})
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col items-end gap-2 shrink-0">
+                            <span class="text-xs px-3 py-1 rounded-full border font-medium ${statusBadgeClass}">
+                                ${t.status}
+                            </span>
+                            <span class="text-[10px] text-slate-500">${t.date}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAdminDashboard() {
+            document.getElementById('adminSection').classList.remove('hidden');
+
+            // 1. Calculate Stats
+            const total = tickets.length;
+            const received = tickets.filter(t => t.status === 'รับเรื่องแล้ว').length;
+            const pending = tickets.filter(t => t.status === 'กำลังดำเนินการ').length;
+            const completed = tickets.filter(t => t.status === 'เสร็จสิ้น').length;
+
+            document.getElementById('statTotal').innerText = total;
+            document.getElementById('statReceived').innerText = received;
+            document.getElementById('statPending').innerText = pending;
+            document.getElementById('statCompleted').innerText = completed;
+
+            // 2. Filter & Search
+            let filtered = tickets;
+            if (currentFilter !== 'ทั้งหมด') {
+                filtered = filtered.filter(t => t.status === currentFilter);
+            }
+
+            if (searchQuery) {
+                filtered = filtered.filter(t => 
+                    t.id.toLowerCase().includes(searchQuery) ||
+                    t.user.toLowerCase().includes(searchQuery) ||
+                    (t.dept && t.dept.toLowerCase().includes(searchQuery)) ||
+                    t.title.toLowerCase().includes(searchQuery) ||
+                    t.desc.toLowerCase().includes(searchQuery)
+                );
+            }
+
+            // 3. Render Table
+            const tbody = document.getElementById('adminTicketTable');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-500">ไม่พบข้อมูลรายการแจ้งซ่อม</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(t => {
+                let statusBadge = 'bg-blue-900/40 text-blue-400 border border-blue-700/50';
+                if(t.status === 'กำลังดำเนินการ') statusBadge = 'bg-yellow-900/40 text-yellow-400 border border-yellow-700/50';
+                if(t.status === 'เสร็จสิ้น') statusBadge = 'bg-emerald-900/40 text-emerald-400 border border-emerald-700/50';
+
+                return `
+                    <tr class="hover:bg-slate-800/50 transition">
+                        <td class="p-4 font-mono font-bold text-cyan-400">${t.id}</td>
+                        <td class="p-4">
+                            <div class="font-medium text-white">${t.user}</div>
+                            <div class="text-xs text-slate-400">${t.dept || 'ทั่วไป'}</div>
+                        </td>
+                        <td class="p-4">
+                            <div class="font-semibold text-slate-200">${t.title}</div>
+                            <div class="text-xs text-slate-400 truncate max-w-xs">${t.desc}</div>
+                        </td>
+                        <td class="p-4">
+                            <span class="text-xs px-2 py-0.5 rounded ${t.priority === 'ด่วนมาก' ? 'bg-red-900/50 text-red-400 border border-red-700' : 'bg-yellow-900/50 text-yellow-400 border border-yellow-700'}">${t.priority}</span>
+                        </td>
+                        <td class="p-4">
+                            ${t.img ? `<button onclick="openModal('${t.img}')" class="text-xs text-cyan-400 hover:underline flex items-center gap-1"><i class="fa-solid fa-image"></i> รูป</button>` : '-'}
+                        </td>
+                        <td class="p-4 text-center">
+                            <button onclick="openCommentModal('${t.id}')" class="text-xs bg-slate-800 hover:bg-slate-700 text-cyan-400 px-2.5 py-1 rounded border border-slate-700 inline-flex items-center gap-1">
+                                <i class="fa-solid fa-comments"></i> (${t.comments ? t.comments.length : 0})
+                            </button>
+                        </td>
+                        <td class="p-4">
+                            ${t.rating ? `
+                                <div class="text-xs text-yellow-400">${'★'.repeat(t.rating)}${'☆'.repeat(5-t.rating)}</div>
+                                <div class="text-[10px] text-slate-400 italic">${t.ratingComment || ''}</div>
+                            ` : '<span class="text-xs text-slate-500">ยังไม่ประเมิน</span>'}
+                        </td>
+                        <td class="p-4">
+                            <span class="text-xs px-2.5 py-1 rounded-full font-medium ${statusBadge}">${t.status}</span>
+                        </td>
+                        <td class="p-4 text-center">
+                            <div class="flex items-center justify-center gap-1">
+                                <select onchange="updateStatus('${t.id}', this.value)" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-slate-300 focus:outline-none">
+                                    <option value="รับเรื่องแล้ว" ${t.status === 'รับเรื่องแล้ว' ? 'selected' : ''}>รับเรื่องแล้ว</option>
+                                    <option value="กำลังดำเนินการ" ${t.status === 'กำลังดำเนินการ' ? 'selected' : ''}>กำลังดำเนินการ</option>
+                                    <option value="เสร็จสิ้น" ${t.status === 'เสร็จสิ้น' ? 'selected' : ''}>เสร็จสิ้น</option>
+                                </select>
+                                <button onclick="deleteTicket('${t.id}')" class="p-1 text-slate-500 hover:text-red-400 transition ml-1" title="ลบ Ticket">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function setFilter(status) {
+            currentFilter = status;
+            document.getElementById('tableFilterLabel').innerHTML = `<i class="fa-solid fa-filter"></i> ${status}`;
+            
+            // Highlight active button
+            const btns = {
+                'ทั้งหมด': 'btnFilterAll',
+                'รับเรื่องแล้ว': 'btnFilterReceived',
+                'กำลังดำเนินการ': 'btnFilterPending',
+                'เสร็จสิ้น': 'btnFilterCompleted'
+            };
+            
+            Object.values(btns).forEach(id => {
+                document.getElementById(id).classList.remove('stat-card-active');
+            });
+            if(btns[status]) {
+                document.getElementById(btns[status]).classList.add('stat-card-active');
+            }
+
+            renderAdminDashboard();
+        }
+
+        function handleSearch(val) {
+            searchQuery = val.trim().toLowerCase();
+            renderAdminDashboard();
+        }
+
+        function updateStatus(ticketId, newStatus) {
+            const ticket = tickets.find(t => t.id === ticketId);
+            if(ticket) {
+                ticket.status = newStatus;
+                saveData();
+                renderAdminDashboard();
+            }
+        }
+
+        function deleteTicket(ticketId) {
+            if(confirm(`คุณต้องการลบ Ticket ${ticketId} หรือไม่?`)) {
+                tickets = tickets.filter(t => t.id !== ticketId);
+                saveData();
+                renderAdminDashboard();
+            }
+        }
+
+        // --- MODAL FUNCTIONS ---
+        function openModal(imgSrc) {
+            document.getElementById('modalImg').src = imgSrc;
+            document.getElementById('imageModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('imageModal').classList.add('hidden');
+        }
+
+        function openCommentModal(ticketId) {
+            activeTicketId = ticketId;
+            const t = tickets.find(x => x.id === ticketId);
+            if (!t) return;
+
+            document.getElementById('modalTicketId').innerText = t.id;
+            document.getElementById('modalTicketTitle').innerText = t.title;
+            
+            const statusElem = document.getElementById('modalTicketStatus');
+            statusElem.innerText = t.status;
+            statusElem.className = `text-xs px-2 py-0.5 rounded-full ${t.status === 'เสร็จสิ้น' ? 'bg-emerald-900/50 text-emerald-400 border border-emerald-700' : 'bg-cyan-900/50 text-cyan-400 border border-cyan-700'}`;
+
+            renderComments(t);
+            document.getElementById('commentModal').classList.remove('hidden');
+        }
+
+        function closeCommentModal() {
+            document.getElementById('commentModal').classList.add('hidden');
+            activeTicketId = null;
+        }
+
+        function renderComments(t) {
+            const stream = document.getElementById('commentStream');
+            if (!t.comments || t.comments.length === 0) {
+                stream.innerHTML = `<p class="text-xs text-slate-500 text-center py-8">ยังไม่มีข้อความตอบกลับ</p>`;
+                return;
+            }
+
+            stream.innerHTML = t.comments.map(c => `
+                <div class="p-3 rounded-lg text-xs ${c.role === 'admin' ? 'bg-cyan-950/60 border border-cyan-800/50 ml-4' : 'bg-slate-800 border border-slate-700 mr-4'}">
+                    <div class="flex justify-between items-center mb-1 text-[10px] text-slate-400">
+                        <span class="font-bold ${c.role === 'admin' ? 'text-cyan-400' : 'text-slate-300'}">${c.sender} (${c.role.toUpperCase()})</span>
+                        <span>${c.time}</span>
+                    </div>
+                    <p class="text-slate-200">${c.text}</p>
+                </div>
+            `).join('');
+            stream.scrollTop = stream.scrollHeight;
+        }
+
+        function sendComment(e) {
+            e.preventDefault();
+            const input = document.getElementById('commentInput');
+            const text = input.value.trim();
+            if (!text || !activeTicketId) return;
+
+            const t = tickets.find(x => x.id === activeTicketId);
+            if (t) {
+                if(!t.comments) t.comments = [];
+                const now = new Date();
+                const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                
+                t.comments.push({
+                    sender: currentUser.username,
+                    role: currentUser.role,
+                    text: text,
+                    time: timeStr
+                });
+
+                saveData();
+                input.value = '';
+                renderComments(t);
+
+                if (currentUser.role === 'admin') renderAdminDashboard();
+                else renderUserDashboard();
+            }
+        }
+
+        // --- RATING MODAL FUNCTIONS ---
+        function openRatingModal(ticketId) {
+            activeTicketId = ticketId;
+            document.getElementById('ratingTicketId').innerText = ticketId;
+            selectStar(0);
+            document.getElementById('ratingComment').value = '';
+            document.getElementById('ratingModal').classList.remove('hidden');
+        }
+
+        function closeRatingModal() {
+            document.getElementById('ratingModal').classList.add('hidden');
+            activeTicketId = null;
+        }
+
+        function selectStar(count) {
+            selectedStars = count;
+            const stars = document.querySelectorAll('#starContainer i');
+            stars.forEach((star, index) => {
+                if (index < count) {
+                    star.className = 'fa-star fa-solid cursor-pointer hover:scale-125 transition text-yellow-400';
+                } else {
+                    star.className = 'fa-star fa-regular cursor-pointer hover:scale-125 transition text-yellow-400';
+                }
+            });
+        }
+
+        function submitRating() {
+            if (selectedStars === 0) {
+                alert('กรุณาเลือกดาวเพื่อประเมิน!');
+                return;
+            }
+
+            const t = tickets.find(x => x.id === activeTicketId);
+            if (t) {
+                t.rating = selectedStars;
+                t.ratingComment = document.getElementById('ratingComment').value.trim();
+                saveData();
+                closeRatingModal();
+                renderUserDashboard();
+                alert('ขอบคุณสำหรับผลการประเมินครับ!');
+            }
+        }
+
+        // --- EXPORT & PRINT FUNCTIONS ---
+        function exportCSV() {
+            let csvContent = "\uFEFF"; // UTF-8 BOM for Thai Language Support
+            csvContent += "Ticket ID,User,Department,Title,Priority,Status,Date,Rating,Rating Comment\n";
+
+            tickets.forEach(t => {
+                const row = [
+                    `"${t.id}"`,
+                    `"${t.user}"`,
+                    `"${t.dept || ''}"`,
+                    `"${t.title.replace(/"/g, '""')}"`,
+                    `"${t.priority}"`,
+                    `"${t.status}"`,
+                    `"${t.date}"`,
+                    `"${t.rating || ''}"`,
+                    `"${(t.ratingComment || '').replace(/"/g, '""')}"`
+                ];
+                csvContent += row.join(",") + "\n";
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `IT_Tickets_Report_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function printTicket(id) {
+            const t = tickets.find(x => x.id === id);
+            if (!t) return;
+
+            const win = window.open('', '', 'width=800,height=600');
+            win.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Print Ticket - ${t.id}</title>
+                    <style>
+                        body { font-family: 'Kanit', sans-serif, Arial; padding: 30px; color: #1e293b; line-height: 1.6; }
+                        .header { border-bottom: 2px solid #0284c7; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+                        .title { font-size: 20px; font-weight: bold; color: #0284c7; }
+                        .box { border: 1px solid #cbd5e1; padding: 15px; border-radius: 8px; margin-bottom: 15px; background: #f8fafc; }
+                        .label { font-weight: bold; color: #475569; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <div class="title">ใบแจ้งซ่อม IT Support (${t.id})</div>
+                        <div>วันที่: ${t.date}</div>
+                    </div>
+                    <div class="box">
+                        <p><span class="label">ผู้แจ้ง:</span> ${t.user} | <span class="label">แผนก:</span> ${t.dept || 'ทั่วไป'}</p>
+                        <p><span class="label">หัวข้อปัญหา:</span> ${t.title}</p>
+                        <p><span class="label">ระดับความสำคัญ:</span> ${t.priority}</p>
+                        <p><span class="label">สถานะปัจจุบัน:</span> ${t.status}</p>
+                        <p><span class="label">รายละเอียด:</span></p>
+                        <p style="white-space: pre-wrap;">${t.desc}</p>
+                    </div>
+                    ${t.rating ? `
+                    <div class="box">
+                        <p><span class="label">คะแนนความพึงพอใจ:</span> ${t.rating}/5 ดาว</p>
+                        <p><span class="label">ความคิดเห็นจากผู้ใช้:</span> ${t.ratingComment || '-'}</p>
+                    </div>` : ''}
+                    <script>
+                        window.onload = function() { window.print(); window.close(); }
+                    <\/script>
+                </body>
+                </html>
+            `);
+            win.document.close();
+        }
+    </script>
+</body>
+</html>
